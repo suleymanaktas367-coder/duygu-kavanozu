@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Duygu Kavanozu</title>
+<style>
+:root{
+  --bg:#f7f7f7;
+  --card:#ffffff;
+  --text:#222;
+  --accent:#ff6f91;
+}
+body{
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+header{
+  padding:15px;
+  background:var(--accent);
+  color:#fff;
+  text-align:center;
+}
+.container{
+  max-width:800px;
+  margin:20px auto;
+  padding:15px;
+}
+.card{
+  background:var(--card);
+  border-radius:12px;
+  padding:15px;
+  margin-bottom:15px;
+  box-shadow:0 4px 10px rgba(0,0,0,.1);
+}
+select,input,textarea,button{
+  width:100%;
+  padding:10px;
+  margin:6px 0;
+  border-radius:8px;
+  border:1px solid #ccc;
+  font-size:14px;
+}
+button{
+  background:var(--accent);
+  color:#fff;
+  border:none;
+  cursor:pointer;
+}
+button:hover{opacity:.9}
+.note{
+  border-left:6px solid var(--accent);
+  padding:10px;
+  margin-bottom:10px;
+  border-radius:8px;
+}
+.small{font-size:12px;opacity:.7}
+.theme-dark{
+  --bg:#1f1f1f;
+  --card:#2b2b2b;
+  --text:#f1f1f1;
+  --accent:#9b7bff;
+}
+.theme-pink{
+  --bg:#fff0f5;
+  --card:#ffffff;
+  --text:#333;
+  --accent:#ff4f9a;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>💌 Duygu Kavanozu</h1>
+  <div class="small">Süleyman ❤️ Ecrin</div>
+</header>
+
+<div class="container">
+
+<div class="card">
+  <h3>➕ Yeni Not</h3>
+
+  <label>Kişi</label>
+  <select id="person">
+    <option>Süleyman</option>
+    <option>Ecrin</option>
+  </select>
+
+  <label>Oda</label>
+  <select id="room">
+    <option>Salon</option>
+    <option>Oda</option>
+    <option>Mutfak</option>
+    <option>Dışarı</option>
+  </select>
+
+  <label>Duygu</label>
+  <select id="mood">
+    <option value="😊">Mutlu 😊</option>
+    <option value="😡">Kızgın 😡</option>
+    <option value="😢">Üzgün 😢</option>
+    <option value="🥰">Aşık 🥰</option>
+    <option value="😴">Yorgun 😴</option>
+  </select>
+
+  <label>Mesaj</label>
+  <textarea id="message" rows="3" placeholder="O an ne hissediyorsun?"></textarea>
+
+  <button onclick="addNote()">Kavanoza Ekle</button>
+</div>
+
+<div class="card">
+  <h3>🎨 Tema Seçici</h3>
+  <select onchange="setTheme(this.value)">
+    <option value="">Açık</option>
+    <option value="theme-dark">Koyu</option>
+    <option value="theme-pink">Pembe</option>
+  </select>
+</div>
+
+<div class="card">
+  <h3>🍯 Kavanoz</h3>
+  <div id="notes"></div>
+</div>
+
+</div>
+
+<script>
+const notesDiv = document.getElementById("notes");
+
+function loadNotes(){
+  const data = JSON.parse(localStorage.getItem("jarNotes") || "[]");
+  notesDiv.innerHTML = "";
+  data.forEach(n => {
+    const d = document.createElement("div");
+    d.className = "note";
+    d.innerHTML = `<b>${n.mood} ${n.person}</b> · ${n.room}<br>${n.text}<div class="small">${n.time}</div>`;
+    notesDiv.prepend(d);
+  });
+}
+
+function addNote(){
+  const person = personEl.value;
+  const room = roomEl.value;
+  const mood = moodEl.value;
+  const text = messageEl.value.trim();
+  if(!text) return;
+
+  const data = JSON.parse(localStorage.getItem("jarNotes") || "[]");
+  data.push({
+    person,
+    room,
+    mood,
+    text,
+    time:new Date().toLocaleString("tr-TR")
+  });
+  localStorage.setItem("jarNotes", JSON.stringify(data));
+  messageEl.value="";
+  loadNotes();
+}
+
+function setTheme(t){
+  document.body.className = t;
+  localStorage.setItem("theme", t);
+}
+
+const personEl = document.getElementById("person");
+const roomEl = document.getElementById("room");
+const moodEl = document.getElementById("mood");
+const messageEl = document.getElementById("message");
+
+document.body.className = localStorage.getItem("theme") || "";
+loadNotes();
+</script>
+
+</body>
+</html>
